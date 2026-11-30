@@ -15,17 +15,16 @@ import { useAuthStore } from '@/stores/authStore'
 function canUserAccessCategory(profile: any, category: string, zoneId?: string): boolean {
   if (!profile) return true
 
-  // Only HQ admins (email whitelist) are always unrestricted
-  const HQ_ADMIN_EMAILS = [
-    'ihenacho23@gmail.com',
-    'ephraimloveworld1@gmail.com',
-    'takeshopstores@gmail.com',
-    'nnennawealth@gmail.com',
-    'joykures@gmail.com',
-    'styleirech@gmail.com',
-    'lliamzelvin@gmail.com',
-  ]
-  if (HQ_ADMIN_EMAILS.includes((profile.email || '').toLowerCase())) return true
+  // HQ admins (from database role / has_hq_access) are always unrestricted
+  const role = (profile.role || '').toLowerCase()
+  const adminField = (profile.administration || '').toLowerCase()
+  if (
+    ['super_admin', 'hq_admin', 'admin', 'boss', 'president', 'director', 'oftp', 'executive'].includes(role) ||
+    ['boss', 'hq admin', 'admin'].includes(adminField) ||
+    Boolean(profile.has_hq_access || profile.hasHqAccess)
+  ) {
+    return true
+  }
 
   // Check flat profile fields directly
   switch (category) {

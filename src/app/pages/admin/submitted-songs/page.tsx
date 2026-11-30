@@ -75,16 +75,12 @@ export default function SubmittedSongsPage({ embedded = false }: SubmittedSongsP
 
     if (authLoading || !user || zoneLoading || !currentZone || hasCheckedAuth) return;
 
-    const isBlocked = Boolean(profile?.email && ['lliamzelvin@gmail.com'].includes(profile.email.toLowerCase()))
     const isHQAdminCheck = Boolean(profile?.email && isHQAdminEmail(profile.email))
-
-    if (isBlocked) {
-      router.push('/home')
-      return
-    }
+    const adminScreens: string[] = (profile as any)?.adminScreens || (profile as any)?.admin_screens || []
+    const hasSubmittedSongsScreen = Array.isArray(adminScreens) && adminScreens.includes('submitted_songs')
 
     const checkAccess = () => {
-      if (!isZoneCoordinator && !isHQAdminCheck) {
+      if (!isZoneCoordinator && !isHQAdminCheck && !hasSubmittedSongsScreen) {
         router.push('/home')
         return
       }

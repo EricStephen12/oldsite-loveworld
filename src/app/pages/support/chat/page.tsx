@@ -16,7 +16,6 @@ import {
   ChevronLeft
 } from 'lucide-react';
 import { ScreenHeader } from '@/components/ScreenHeader';
-import { HQ_ADMIN_EMAILS } from '@/config/roles';
 import { FirebaseDatabaseService } from '@/lib/firebase-database';
 import type { UserProfile } from '@/types/supabase';
 
@@ -67,7 +66,7 @@ export default function ChatSupportPage() {
       try {
         const q = query(
           collection(db, 'profiles'),
-          where('email', 'in', HQ_ADMIN_EMAILS),
+          where('role', 'in', ['hq_admin', 'admin', 'super_admin']),
           limit(3)
         );
         const snapshot = await getDocs(q);

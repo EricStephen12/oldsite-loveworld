@@ -1,29 +1,20 @@
-﻿// User Role Utilities
-// Determines user permissions based on email prefix and zone context
+// User Role Utilities
+// Determines user permissions based on role and zone context
 
 import type { UserProfile } from '@/types/supabase'
-import { isHQAdminEmail } from '@/config/roles'
+import { isHQAdmin } from '@/config/roles'
 
-// Boss emails that have full access to all features in all zones
-const BOSS_EMAILS = [
-  'takeshopstores@gmail.com'
-];
 
-/**
- * Check if user is a Boss or HQ Admin (has Boss/Admin status across all zones)
- */
 export function isBoss(user: UserProfile | null): boolean {
   if (!user) return false
 
-  const email = user.email?.toLowerCase();
+  const role = (user.role || '').toLowerCase();
 
-  if (user.role === 'boss') return true;
+  if (role === 'boss' || user.administration?.toLowerCase() === 'boss') return true;
 
-  if (email?.startsWith('boss')) return true;
+  if (user.email?.toLowerCase().startsWith('boss')) return true;
 
-  if (email && BOSS_EMAILS.includes(email)) return true;
-
-  if (email && isHQAdminEmail(email)) return true;
+  if (isHQAdmin(user)) return true;
 
   return false;
 }

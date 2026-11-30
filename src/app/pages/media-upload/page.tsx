@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -6,20 +6,6 @@ import { useAuth } from '@/hooks/useAuth';
 import { useZone } from '@/hooks/useZone';
 import MediaManager from '@/components/MediaManager';
 import { ArrowLeft, Upload, Shield, Loader2 } from 'lucide-react';
-
-// List of allowed sound team emails - add your sound team members here
-const SOUND_TEAM_EMAILS: string[] = [
-  'greatedafekome@gmail.com',
-  'oyeghe@gmail.com',
-  'legacyd77@gmail.com',
-];
-
-// List of allowed sound team user IDs (from Firebase Auth)
-const SOUND_TEAM_USER_IDS: string[] = [
-  // Add sound team member user IDs here
-  // 'firebase-user-id-1',
-  // 'firebase-user-id-2',
-];
 
 export default function MediaUploadPage() {
   const router = useRouter();
@@ -31,29 +17,19 @@ export default function MediaUploadPage() {
   useEffect(() => {
     if (authLoading) return;
 
-    // Check authorization (PageLoader already ensures user exists)
+    // Check authorization via role, adminScreens, or profile permissions
     const checkAuthorization = () => {
+      const adminScreens: string[] = (profile as any)?.adminScreens || (profile as any)?.admin_screens || [];
       const isAdmin = userRole === 'super_admin' ||
         userRole === 'boss' ||
         userRole === 'zone_coordinator' ||
         userRole === 'hq_admin' ||
         profile?.role === 'admin' ||
-        profile?.role === 'boss';
+        profile?.role === 'boss' ||
+        Boolean((profile as any)?.canAccessMedia) ||
+        (Array.isArray(adminScreens) && adminScreens.includes('media'));
 
       if (isAdmin) {
-        setIsAuthorized(true);
-        setCheckingAuth(false);
-        return;
-      }
-
-      const userEmail = user?.email?.toLowerCase();
-      if (userEmail && SOUND_TEAM_EMAILS.map(e => e.toLowerCase()).includes(userEmail)) {
-        setIsAuthorized(true);
-        setCheckingAuth(false);
-        return;
-      }
-
-      if (user?.uid && SOUND_TEAM_USER_IDS.includes(user.uid)) {
         setIsAuthorized(true);
         setCheckingAuth(false);
         return;

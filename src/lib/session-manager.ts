@@ -33,7 +33,7 @@ export class SessionManager {
   private static isExempt: boolean = false // Set once on login; exempt users are NEVER kicked out
 
   // Emails and zones that are permanently exempt from kickout
-  private static readonly EXEMPT_EMAILS = ['takeshopstores@gmail.com']
+  // Session exemption is role- and zone-based (no hardcoded emails)
   private static readonly EXEMPT_ZONES = ['zone-president', 'zone-president-2', 'zone-oftp', 'zone-sa-1', 'zone-sa-2', 'zone-sa-3', 'zone-sa-4', 'zone-sa-5']
 
   // Generate unique device ID (Persist in SessionStorage to survive reloads)
@@ -235,9 +235,9 @@ export class SessionManager {
       if (profile) {
         const email = (profile.email || '').toLowerCase()
         
-        const isExemptByEmail = SessionManager.EXEMPT_EMAILS.includes(email)
+        const isExemptByEmail = Boolean(profile.has_hq_access || profile.hasHqAccess)
         const isExemptByZone = profile.zone && SessionManager.EXEMPT_ZONES.includes(profile.zone)
-        const isExemptByRole = ['super_admin', 'boss', 'hq_admin', 'admin'].includes(profile.role)
+        const isExemptByRole = ['super_admin', 'boss', 'hq_admin', 'admin', 'president', 'director', 'oftp', 'executive'].includes((profile.role || '').toLowerCase())
         
         const { isHQAdminEmail } = await import('@/config/roles')
         const isExemptByHQEmail = isHQAdminEmail(email)

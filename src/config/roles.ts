@@ -1,5 +1,6 @@
 // User Roles Configuration
 import { isHQGroup } from '@/config/zones'
+import { useAuthStore } from '@/stores/authStore'
 
 export type UserRole = 'super_admin' | 'boss' | 'zone_coordinator' | 'zone_member' | 'hq_admin' | 'hq_member';
 
@@ -300,21 +301,34 @@ export function isHQAdministrator(role: UserRole): boolean {
   return role === 'hq_admin';
 }
 
-// HQ Admin email list - Add emails of people who should be HQ admins
-export const HQ_ADMIN_EMAILS = [
-  'ihenacho23@gmail.com',       // Ihenacho Uche - HQ Admin  
-  'ephraimloveworld1@gmail.com', // Ephraim Udoji - HQ Admin
-  'takeshopstores@gmail.com',   // Eric Stephen - HQ Admin
-  'nnennawealth@gmail.com',     // Nnenna Wealth - HQ Admin
-  'joykures@gmail.com',         // Joy Kures - HQ Admin (Restricted)
-  'styleirech@gmail.com',       // HQ Admin
-  'usmanrazaqj@gmail.com',      // Usman Razaq - HQ Admin (Restricted - Karaoke/Master Library)
-];
+// Deprecated: admin access is driven by database roles and profile.adminScreens
+export const HQ_ADMIN_EMAILS: string[] = [];
 
-// Helper to check if email should be HQ admin
+export function isHQAdmin(profile: any): boolean {
+  if (!profile) return false;
+  const role = (profile.role || profile.raw?.role || '').toLowerCase();
+  if (['super_admin', 'hq_admin', 'admin', 'boss', 'president', 'director', 'oftp', 'executive'].includes(role)) {
+    return true;
+  }
+  const adminField = (profile.administration || profile.raw?.administration || '').toLowerCase();
+  if (['boss', 'hq admin', 'admin'].includes(adminField)) {
+    return true;
+  }
+  return Boolean(profile.has_hq_access || profile.hasHqAccess);
+}
+
+// Helper to check if current user profile is an HQ admin
 export function isHQAdminEmail(email: string | null | undefined): boolean {
   if (!email) return false;
-  return HQ_ADMIN_EMAILS.includes(email.toLowerCase());
+  try {
+    const profile = typeof window !== 'undefined' ? useAuthStore.getState().profile : null;
+    if (profile && (profile.email || '').toLowerCase() === email.toLowerCase()) {
+      return isHQAdmin(profile);
+    }
+  } catch {
+    // Ignore if store uninitialized
+  }
+  return false;
 }
 
 // Helper to check if user should see admin button on home page
@@ -322,10 +336,13 @@ export function shouldShowAdminButton(
   userEmail: string | null | undefined,
   currentRole?: UserRole
 ): boolean {
-  if (!userEmail) return false;
+  const profile = typeof window !== 'undefined' ? useAuthStore.getState().profile : null;
+  if (isHQAdmin(profile)) {
+    return true;
+  }
 
-  // Show admin button for HQ admins
-  if (isHQAdminEmail(userEmail)) {
+  const adminScreens = (profile as any)?.adminScreens || (profile as any)?.admin_screens;
+  if (Array.isArray(adminScreens) && adminScreens.length > 0) {
     return true;
   }
 
